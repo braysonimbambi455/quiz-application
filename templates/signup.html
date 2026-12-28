@@ -49,10 +49,13 @@
              value="{{ request.form.get('reg_number','') if request.form.get('role')=='student' else '' }}" required>
     </div>
 
-    <div class="form-field">
+    <div class="form-field password-field">
       <label for="s_password">Password</label>
       <input id="s_password" name="password" type="password"
              placeholder="At least 8 characters, with uppercase, lowercase and a number" required>
+      <button type="button" class="password-toggle" onclick="togglePassword('s_password')">
+        <i class="fa-solid fa-eye" id="eye-s-student"></i>
+      </button>
     </div>
 
     <button type="submit" class="btn-primary">Create student account</button>
@@ -99,10 +102,13 @@
              value="{{ request.form.get('institution','') if request.form.get('role') in ('lecturer','teacher','educator','instructor','professor','tutor') else '' }}" required>
     </div>
 
-    <div class="form-field">
+    <div class="form-field password-field">
       <label for="e_password">Password</label>
       <input id="e_password" name="password" type="password"
              placeholder="At least 8 characters, with uppercase, lowercase and a number" required>
+      <button type="button" class="password-toggle" onclick="togglePassword('e_password')">
+        <i class="fa-solid fa-eye" id="eye-e-educator"></i>
+      </button>
     </div>
 
     <button type="submit" class="btn-primary">Create educator account</button>
@@ -129,6 +135,18 @@
   {% else %}
     showRole('student');
   {% endif %}
+
+  function togglePassword(fieldId) {
+    const input = document.getElementById(fieldId);
+    const icon = input.closest('.password-field').querySelector('.password-toggle i');
+    if (input.type === 'password') {
+      input.type = 'text';
+      icon.classList.replace('fa-eye', 'fa-eye-slash');
+    } else {
+      input.type = 'password';
+      icon.classList.replace('fa-eye-slash', 'fa-eye');
+    }
+  }
 </script>
 
 <style>
@@ -145,6 +163,13 @@
   .role-btn.active { border-color: var(--color-primary); background: var(--color-bg-primary); color: var(--color-primary); }
   .role-btn.inactive { border-color: var(--color-border-light); background: var(--color-bg-white); color: var(--color-text-base); }
   .role-btn i { font-size: 1.1rem; }
+  .password-field { position: relative; }
+  .password-toggle {
+    position: absolute; right: 12px; top: 34px; background: none; border: none;
+    cursor: pointer; color: var(--color-text-light); padding: 4px; line-height: 1;
+  }
+  .password-toggle:hover { color: var(--color-primary); }
+  .password-toggle i { font-size: 1rem; }
 </style>
 
 {% endblock %}
