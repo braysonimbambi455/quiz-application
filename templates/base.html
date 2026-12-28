@@ -57,13 +57,14 @@
         <h3>Quizly</h3>
         <p>Create quizzes in seconds, share a code, and watch your students learn. Instant results and downloadable certificates.</p>
       </div>
-      <div class="footer-col">
-        <h4>Quick Links</h4>
-        <a href="{{ url_for('index') }}">Home</a>
-        <a href="{{ url_for('about') }}">About</a>
-        <a href="{{ url_for('privacy') }}">Privacy Policy</a>
-        <a href="{{ url_for('contact') }}">Contact</a>
-      </div>
+  <div class="footer-col">
+      <h4>Quick Links</h4>
+      <a href="{{ url_for('index') }}">Home</a>
+      <a href="{{ url_for('about') }}">About</a>
+      <a href="{{ url_for('privacy') }}">Privacy Policy</a>
+      <a href="{{ url_for('terms') }}">Terms of Service</a>
+      <a href="{{ url_for('contact') }}">Contact</a>
+    </div>
       <div class="footer-col">
         <h4>For Educators</h4>
         <a href="{{ url_for('create_quiz') }}">Create Quiz</a>
@@ -115,6 +116,35 @@
     });
   });
 })();
+</script>
+
+<!-- Cookie consent banner -->
+<div id="cookie-banner" style="display:none; position: fixed; bottom: 0; left: 0; right: 0; background: var(--color-bg-footer); color: var(--color-text-footer); padding: 16px 24px; z-index: 9999; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; box-shadow: 0 -4px 20px rgba(0,0,0,0.15);">
+  <p style="margin: 0; font-size: 0.9rem; flex: 1; min-width: 200px;">
+    We use essential cookies to keep you logged in. <a href="{{ url_for('privacy') }}" style="color: var(--color-primary-light); text-decoration: underline;">Privacy Policy</a>
+  </p>
+  <div style="display: flex; gap: 10px; flex-shrink: 0;">
+    <button onclick="acceptCookies()" style="padding: 8px 20px; background: var(--color-primary); color: #fff; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.9rem;">Accept</button>
+    <button onclick="declineCookies()" style="padding: 8px 20px; background: transparent; color: var(--color-text-footer-muted); border: 1px solid var(--color-text-footer-muted); border-radius: 8px; cursor: pointer; font-size: 0.9rem;">Decline</button>
+  </div>
+</div>
+
+<script>
+  (function () {
+    if (!localStorage.getItem('cookie_consent')) {
+      document.getElementById('cookie-banner').style.display = 'flex';
+    } else {
+      document.getElementById('cookie-banner').style.display = 'none';
+    }
+  })();
+  function acceptCookies() {
+    localStorage.setItem('cookie_consent', 'accepted');
+    document.getElementById('cookie-banner').style.display = 'none';
+  }
+  function declineCookies() {
+    localStorage.setItem('cookie_consent', 'declined');
+    document.getElementById('cookie-banner').style.display = 'none';
+  }
 </script>
 
 </body></html>
