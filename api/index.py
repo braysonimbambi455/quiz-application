@@ -1,4 +1,4 @@
-import os, secrets, string, datetime, re
+import os, secrets, string, datetime, re, time
 import psycopg2
 from psycopg2.extras import RealDictCursor
 from flask import Flask, render_template, request, redirect, url_for, session, flash
@@ -196,7 +196,16 @@ def parse_questions_from_form(form):
     return questions, errors
 
 def db():
-    return psycopg2.connect(DATABASE_URL, cursor_factory=RealDictCursor)
+    """Connect to Neon with retry for transient server-closed errors."""
+    last_err = None
+    for attempt in range(3):
+        try:
+            return psycopg2.connect(DATABASE_URL, cursor_factory=RealDictCursor)
+        except psycopg2.OperationalError as e:
+            last_err = e
+            if attempt < 2:
+                time.sleep(0.5 * (attempt + 1))
+    raise last_err
 
 def init_db():
     with db() as c:
@@ -845,8 +854,16 @@ def enter_quiz():
                     (quiz["id"], session["user_id"]))
         r = cur.fetchone()
     if r:
-        flash("Already taken this quiz", "error")
-        return redirect(url_for("dashboard"))
+        # Check if more attempts are allowed
+        with db() as c:
+            cur = c.cursor()
+            cur.execute("SELECT COUNT(*) AS cnt FROM results WHERE quiz_id=%s AND student_id=%s",
+                        (quiz["id"], session["user_id"]))
+            attempt_count = cur.fetchone()["cnt"]
+            max_attempts = quiz.get("max_attempts") or 1
+        if attempt_count >= max_attempts:
+            flash("You have already taken this quiz the maximum number of times.", "error")
+            return redirect(url_for("dashboard"))
     # Persist quiz start server-side so the timer survives browser close
     with db() as c:
         cur = c.cursor()
@@ -871,18 +888,27 @@ def take_quiz(code):
         if not quiz:
             flash("Quiz not found", "error")
             return redirect(url_for("dashboard"))
-        # Guard: a result already exists → send them straight to it
-        cur.execute("SELECT id FROM results WHERE quiz_id=%s AND student_id=%s",
+        # Guard: check attempt count against max_attempts
+        cur.execute("SELECT COUNT(*) AS cnt FROM results WHERE quiz_id=%s AND student_id=%s",
                     (quiz["id"], session["user_id"]))
-        if cur.fetchone():
-            session.pop(f"quiz_start_{quiz['id']}", None)
-            session.pop(f"quiz_answers_{quiz['id']}", None)
-            cur.execute("DELETE FROM quiz_progress WHERE quiz_id=%s AND student_id=%s",
+        attempt_count = cur.fetchone()["cnt"]
+        max_attempts = quiz.get("max_attempts") or 1
+        if attempt_count >= max_attempts:
+            # Show the latest result
+            cur.execute("SELECT id FROM results WHERE quiz_id=%s AND student_id=%s ORDER BY id DESC LIMIT 1",
                         (quiz["id"], session["user_id"]))
-            cur.execute("DELETE FROM quiz_sessions WHERE quiz_id=%s AND student_id=%s",
-                        (quiz["id"], session["user_id"]))
-            c.commit()
-            return redirect(url_for("result", code=code))
+            latest = cur.fetchone()
+            if latest:
+                session.pop(f"quiz_start_{quiz['id']}", None)
+                session.pop(f"quiz_answers_{quiz['id']}", None)
+                cur.execute("DELETE FROM quiz_progress WHERE quiz_id=%s AND student_id=%s",
+                            (quiz["id"], session["user_id"]))
+                cur.execute("DELETE FROM quiz_sessions WHERE quiz_id=%s AND student_id=%s",
+                            (quiz["id"], session["user_id"]))
+                c.commit()
+                return redirect(url_for("result", code=code))
+            flash("You have already taken this quiz the maximum number of times.", "error")
+            return redirect(url_for("dashboard"))
         cur.execute("SELECT * FROM questions WHERE quiz_id=%s ORDER BY id", (quiz["id"],))
         qs = cur.fetchall()
 

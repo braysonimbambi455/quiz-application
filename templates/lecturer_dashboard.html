@@ -69,6 +69,10 @@
           <span class="mini-value">{{ q.time_limit or 0 }}</span>
           <span class="mini-label">Time (min)</span>
         </div>
+        <div class="mini-stat">
+          <span class="mini-value">{{ q.max_attempts or 1 }}</span>
+          <span class="mini-label">Attempts</span>
+        </div>
       </div>
       {% if q.available_from or q.available_until %}
       <div class="quiz-schedule" style="display:flex; gap: 8px; padding: 12px 20px; background: var(--color-bg-form); border-top: 1px solid var(--color-border-lighter); border-bottom: 1px solid var(--color-border-lighter); flex-wrap: wrap;">

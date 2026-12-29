@@ -45,6 +45,12 @@
       <small>Leave both empty for no end date.</small>
     </div>
 
+    <div class="form-field">
+      <label for="max_attempts">Max Attempts per Student (1 = single attempt)</label>
+      <input id="max_attempts" name="max_attempts" type="number" min="1" max="100" value="{{ quiz.max_attempts or 1 }}">
+      <small>How many times a student can retake this quiz.</small>
+    </div>
+
     <div class="btn-row">
       <button type="submit" class="btn-primary"><i class="fa-solid fa-check"></i> Save changes</button>
       <a href="{{ url_for('dashboard') }}" class="btn-action">Cancel</a>

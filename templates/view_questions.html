@@ -10,6 +10,7 @@
     {% else %}
     <span class="quiz-time-limit no-limit"><i class="fa-solid fa-infinity"></i> No Time Limit</span>
     {% endif %}
+    <span class="quiz-time-limit no-limit"><i class="fa-solid fa-repeat"></i> Max Attempts: {{ quiz.max_attempts or 1 }}</span>
     {% if quiz.available_from or quiz.available_until %}
     <div class="quiz-schedule">
       {% if quiz.available_from %}

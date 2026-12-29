@@ -24,6 +24,12 @@
     </div>
 
     <div class="form-field">
+      <label for="max_attempts">Max Attempts per Student (1 = single attempt)</label>
+      <input id="max_attempts" name="max_attempts" type="number" min="1" max="100" value="1" placeholder="1">
+      <small>How many times a student can retake this quiz.</small>
+    </div>
+
+    <div class="form-field">
       <label for="available_from_date">Available From — Date</label>
       <input id="available_from_date" name="available_from_date" type="date">
       <label for="available_from_time" style="display:block; margin-top: 6px;">Available From — Time</label>
