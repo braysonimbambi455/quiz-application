@@ -409,7 +409,10 @@ def login():
             session["full_name"] = user["full_name"] or user["username"]
             session["role"] = user["role"]
             return redirect(url_for("dashboard"))
-        flash("Invalid credentials", "error")
+        if user is None:
+            flash("Account not found. Kindly sign up.", "error")
+        else:
+            flash("Wrong password. Kindly try again.", "error")
     return render_template("login.html")
 
 @app.route("/logout")
