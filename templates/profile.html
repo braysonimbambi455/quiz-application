@@ -58,6 +58,19 @@
       </button>
     </div>
 
+    <div class="preferences-section">
+      <h3 class="preferences-title"><i class="fa-solid fa-palette"></i> Preferences</h3>
+      <div class="preference-row">
+        <div class="preference-label">
+          <span class="preference-name">🌙 Dark mode</span>
+          <span class="preference-desc">Switch between light and dark themes</span>
+        </div>
+        <button type="button" class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode" title="Toggle dark mode">
+          <i class="fas fa-moon" id="themeIcon"></i>
+        </button>
+      </div>
+    </div>
+
     <button type="submit" class="btn-primary">Save changes</button>
   </form>
 
@@ -108,6 +121,12 @@
   }
   .password-toggle:hover { color: var(--color-primary); }
   .password-toggle i { font-size: 1rem; }
+  .preferences-section { margin: 24px 0; padding: 20px; border: 1px solid var(--color-border-light); border-radius: 16px; background: var(--color-bg-form); }
+  .preferences-title { margin: 0 0 16px; font-size: 1.1rem; color: var(--color-text-dark); font-family: 'Playfair Display', serif; display: flex; align-items: center; gap: 8px; }
+  .preference-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .preference-label { display: flex; flex-direction: column; gap: 2px; }
+  .preference-name { font-weight: 600; color: var(--color-text-dark); font-size: 1rem; }
+  .preference-desc { font-size: 0.85rem; color: var(--color-text-muted); }
   .danger-zone { margin-top: 32px; padding: 20px; border: 2px solid #fecaca; border-radius: 16px; background: #fef2f2; }
   .danger-title { color: #b91c1c; margin: 0 0 8px; font-size: 1.1rem; display: flex; align-items: center; gap: 8px; }
   .danger-text { color: #7f1d1d; font-size: 0.9rem; margin: 0 0 16px; line-height: 1.5; }
