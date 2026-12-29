@@ -435,18 +435,20 @@ def forgot():
             cur = c.cursor()
             cur.execute("SELECT * FROM users WHERE email=%s", (email,))
             user = cur.fetchone()
-        if user:
-            token = secrets.token_urlsafe(32)
-            exp = (datetime.datetime.now() + datetime.timedelta(hours=1)).isoformat()
-            with db() as c:
-                cur = c.cursor()
-                cur.execute(
-                    "INSERT INTO reset_tokens(token,user_id,expires) VALUES (%s,%s,%s)",
-                    (token, user["id"], exp))
-                c.commit()
-            flash(f"Reset link: /reset/{token}", "success")
-        else:
-            flash("If email exists, reset link sent.", "success")
+    if user:
+        token = secrets.token_urlsafe(32)
+        exp = (datetime.datetime.now() + datetime.timedelta(hours=1)).isoformat()
+        with db() as c:
+            cur = c.cursor()
+            cur.execute(
+                "INSERT INTO reset_tokens(token,user_id,expires) VALUES (%s,%s,%s)",
+                (token, user["id"], exp))
+            c.commit()
+        # NOTE: Password reset link is NOT displayed on the page for security.
+        # In production, wire this to an email service (e.g. Resend) to deliver the link.
+        flash("If an account with that email exists, a reset link has been sent.", "success")
+    else:
+        flash("If an account with that email exists, a reset link has been sent.", "success")
         return redirect(url_for("login"))
     return render_template("forgot.html")
 
