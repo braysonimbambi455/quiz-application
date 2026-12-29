@@ -1469,5 +1469,49 @@ def profile():
         user = cur. fetchone()
     return render_template("profile.html", user=user)
 
+@app.route("/profile/delete", methods=["POST"])
+def delete_account():
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+    user_id = session["user_id"]
+    current_password = request.form.get("current_password", "")
+
+    with db() as c:
+        cur = c.cursor()
+        cur.execute("SELECT password FROM users WHERE id=%s", (user_id,))
+        row = cur.fetchone()
+        if not row or not check_password_hash(row["password"], current_password):
+            flash("Incorrect current password. Account not deleted.", "error")
+            return redirect(url_for("profile"))
+
+        # Delete student-related data
+        cur.execute("DELETE FROM quiz_progress WHERE student_id=%s", (user_id,))
+        cur.execute("DELETE FROM quiz_sessions WHERE student_id=%s", (user_id,))
+        cur.execute("DELETE FROM results WHERE student_id=%s", (user_id,))
+        # student_answers cascade via results deletion (manual cleanup)
+        cur.execute("""DELETE FROM student_answers WHERE result_id IN
+                      (SELECT id FROM results WHERE student_id=%s)""", (user_id,))
+        cur.execute("DELETE FROM reset_tokens WHERE user_id=%s", (user_id,))
+
+        # If educator: delete their quizzes and all associated data
+        cur.execute("SELECT id FROM quizzes WHERE lecturer_id=%s", (user_id,))
+        quiz_ids = [r["id"] for r in cur.fetchall()]
+        for qid in quiz_ids:
+            cur.execute("DELETE FROM questions WHERE quiz_id=%s", (qid,))
+            cur.execute("DELETE FROM quiz_progress WHERE quiz_id=%s", (qid,))
+            cur.execute("DELETE FROM quiz_sessions WHERE quiz_id=%s", (qid,))
+            cur.execute("""DELETE FROM student_answers WHERE result_id IN
+                          (SELECT id FROM results WHERE quiz_id=%s)""", (qid,))
+            cur.execute("DELETE FROM results WHERE quiz_id=%s", (qid,))
+        cur.execute("DELETE FROM quizzes WHERE lecturer_id=%s", (user_id,))
+
+        # Delete the user
+        cur.execute("DELETE FROM users WHERE id=%s", (user_id,))
+        c.commit()
+
+    session.clear()
+    flash("Your account has been permanently deleted.", "success")
+    return redirect(url_for("index"))
+
 if __name__ == "__main__":
     app.run(debug=True)
