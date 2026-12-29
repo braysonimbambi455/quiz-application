@@ -1414,6 +1414,7 @@ def profile():
         reg_number = (sanitize_input(request.form.get("reg_number", ""))
                       if session.get("role") == "student" else "")
         password = request.form.get("password", "")
+        current_password = request.form.get("current_password", "")
 
         errors = []
         if not validate_username(username):
@@ -1426,6 +1427,8 @@ def profile():
             ok, msg = validate_password(password)
             if not ok:
                 errors.append(msg)
+            if not current_password:
+                errors.append("Current password is required to change your password")
 
         if errors:
             for e in errors:
@@ -1435,7 +1438,12 @@ def profile():
         try:
             with db() as c:
                 cur = c.cursor()
+                cur.execute("SELECT password FROM users WHERE id=%s", (session["user_id"],))
+                row = cur.fetchone()
                 if password:
+                    if not row or not check_password_hash(row["password"], current_password):
+                        flash("Current password is incorrect", "error")
+                        return redirect(url_for("profile"))
                     hashed_pw = generate_password_hash(password)
                     cur.execute("""UPDATE users SET username=%s, email=%s, password=%s,
                                  institution=%s, reg_number=%s, full_name=%s WHERE id=%s""",

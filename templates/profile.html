@@ -40,9 +40,22 @@
     </div>
     {% endif %}
 
-    <div class="form-field">
+    <div class="form-field password-field">
+      <label for="current_password">Current password</label>
+      <input id="current_password" name="current_password" type="password"
+             placeholder="Enter your current password" required>
+      <button type="button" class="password-toggle" onclick="togglePassword('current_password')">
+        <i class="fa-solid fa-eye" id="eye-current-password"></i>
+      </button>
+    </div>
+
+    <div class="form-field password-field">
       <label for="password">New password</label>
-      <input id="password" name="password" type="password" placeholder="Leave blank to keep current">
+      <input id="password" name="password" type="password"
+             placeholder="Leave blank to keep current">
+      <button type="button" class="password-toggle" onclick="togglePassword('password')">
+        <i class="fa-solid fa-eye" id="eye-new-password"></i>
+      </button>
     </div>
 
     <button type="submit" class="btn-primary">Save changes</button>
@@ -52,6 +65,27 @@
 <style>
   .page-header-row { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
   .auth-form { display: flex; flex-direction: column; gap: 16px; }
+  .password-field { position: relative; }
+  .password-toggle {
+    position: absolute; right: 12px; top: 34px; background: none; border: none;
+    cursor: pointer; color: var(--color-text-light); padding: 4px; line-height: 1;
+  }
+  .password-toggle:hover { color: var(--color-primary); }
+  .password-toggle i { font-size: 1rem; }
 </style>
+
+<script>
+  function togglePassword(fieldId) {
+    const input = document.getElementById(fieldId);
+    const icon = input.closest('.password-field').querySelector('.password-toggle i');
+    if (input.type === 'password') {
+      input.type = 'text';
+      icon.classList.replace('fa-eye', 'fa-eye-slash');
+    } else {
+      input.type = 'password';
+      icon.classList.replace('fa-eye-slash', 'fa-eye');
+    }
+  }
+</script>
 
 {% endblock %}
